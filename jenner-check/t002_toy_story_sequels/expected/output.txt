@@ -1,0 +1,9 @@
+                                            Thriller Genre Movies Popularity       09:19 Sunday, November 29, 2026     1
+
+                                             Obs    genres      popularity
+
+                                              1     Thriller       140.9
+                                              2     Thriller        17.9
+                                              3     Thriller         9.2
+                                              4     Thriller        29.1
+

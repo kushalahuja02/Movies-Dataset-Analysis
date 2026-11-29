@@ -1,0 +1,320 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* Movies Dataset Analysis Using SAS.sas (Kushal Ahuja), data preparation and summary steps.
+5             Adapted only to run standalone: the libname and the two PROC IMPORT steps are replaced
+6             by small inline copies of metadata-easier.csv and keywords.csv; the analysis steps are the original ones. */
+7
+8          data practice_metadata;
+9          	infile datalines dlm=',' dsd truncover;
+10         	input id original_title :$30. title :$30. release_date :yymmdd10. vote_average vote_count
+11         	      genres :$20. popularity budget revenue runtime;
+12         	format release_date yymmdd10.;
+13         datalines;
+34         ;
+35         run;
+NOTE: DATA WORK.PRACTICE_METADATA
+
+NOTE: Processing inline DATALINES (20 lines)
+
+NOTE: The data set WORK.PRACTICE_METADATA has 20 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+36
+37         data practice_keywords;
+38         	infile datalines dlm=',' dsd truncover;
+39         	input id keywords :$40.;
+40         datalines;
+51         ;
+52         run;
+NOTE: DATA WORK.PRACTICE_KEYWORDS
+
+NOTE: Processing inline DATALINES (10 lines)
+
+NOTE: The data set WORK.PRACTICE_KEYWORDS has 10 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+53
+54         proc sort data=practice_metadata out=practice_metadata_sorted;
+55         	by id;
+56         run;
+NOTE: PROC SORT data=WORK.PRACTICE_METADATA
+
+NOTE: There were 20 observations read from the data set WORK.PRACTICE_METADATA.
+NOTE: The data set WORK.PRACTICE_METADATA_SORTED has 20 observations and 11 variables.
+NOTE: PROC SORT statement used.
+57
+58         data metadata_keywords;
+59         	merge practice_metadata_sorted practice_keywords;
+60         	by id;
+61         run;
+NOTE: DATA WORK.METADATA_KEYWORDS
+
+
+NOTE: There were 20 observations read from the data set WORK.PRACTICE_METADATA_SORTED.
+NOTE: There were 10 observations read from the data set WORK.PRACTICE_KEYWORDS.
+NOTE: The data set WORK.METADATA_KEYWORDS has 20 observations and 12 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+62
+63         *removing duplicates;
+64
+65         proc sort data=metadata_keywords nodupkey;
+66         	by id;
+67         run;
+NOTE: PROC SORT data=WORK.METADATA_KEYWORDS
+
+NOTE: There were 20 observations read from the data set WORK.METADATA_KEYWORDS.
+NOTE: 0 observations with duplicate key values were deleted.
+NOTE: The data set WORK.METADATA_KEYWORDS has 20 observations and 12 variables.
+NOTE: PROC SORT statement used.
+68
+69         /* 1*/
+70         data review;
+71         	set metadata_keywords;
+72         	keep original_title release_date vote_average;
+73         	where release_date is not missing;
+74         run;
+NOTE: DATA WORK.REVIEW
+
+
+NOTE: There were 20 observations read from the data set WORK.METADATA_KEYWORDS.
+      WHERE release_date is not null;
+NOTE: The data set WORK.REVIEW has 20 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+75
+76         title Average Review;
+77         proc means data=review;
+78         	var vote_average;
+79         	label vote_average= "Vote Average";
+80         run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+81
+82         proc sort data=review;
+83         	by descending release_date;
+84         run;
+NOTE: PROC SORT data=WORK.REVIEW
+
+NOTE: There were 20 observations read from the data set WORK.REVIEW.
+NOTE: The data set WORK.REVIEW has 20 observations and 3 variables.
+NOTE: PROC SORT statement used.
+85
+86         /*Which genre are popular */
+87
+88         data genre;
+89         	set metadata_keywords;
+90         	keep genres popularity release_date;
+91         	where genres is not missing;
+92         run;
+NOTE: DATA WORK.GENRE
+
+
+NOTE: There were 20 observations read from the data set WORK.METADATA_KEYWORDS.
+      WHERE genres is not null;
+NOTE: The data set WORK.GENRE has 20 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+93
+94         data populargenre;
+95         	set metadata_keywords;
+96         	keep popularity genres;
+97         run;
+NOTE: DATA WORK.POPULARGENRE
+
+
+NOTE: There were 20 observations read from the data set WORK.METADATA_KEYWORDS.
+NOTE: The data set WORK.POPULARGENRE has 20 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+98
+99         proc sort data=populargenre;
+100        	by descending popularity;
+101        	where genres is not missing;
+102        run;
+NOTE: PROC SORT data=WORK.POPULARGENRE
+
+NOTE: There were 20 observations read from the data set WORK.POPULARGENRE.
+      WHERE genres is not null;
+NOTE: The data set WORK.POPULARGENRE has 20 observations and 2 variables.
+NOTE: PROC SORT statement used.
+103
+104        proc freq data=populargenre order=freq;
+105        	tables genres / noprint nocum out=list_values;
+106        run;
+NOTE: PROC FREQ
+NOTE: Output dataset WORK.LIST_VALUES has 7 observations and 3 variables.
+NOTE: PROC FREQ statement used.
+107
+108        title Popular genres;
+109        proc print data=list_values (obs=20);
+110        	where genres is not missing;
+111        run;
+NOTE: PROC PRINT data=WORK.LIST_VALUES
+
+NOTE: PROC PRINT completed: 7 observations printed, 3 variables
+112
+113        *To know the change in popularity of drama;
+114
+115        data drama_genre;
+116        	set metadata_keywords;
+117        	where genres contains 'Drama';
+118        run;
+NOTE: DATA WORK.DRAMA_GENRE
+
+
+NOTE: There were 3 observations read from the data set WORK.METADATA_KEYWORDS.
+      WHERE genres contains 'Drama';
+NOTE: The data set WORK.DRAMA_GENRE has 3 observations and 12 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+119
+120        /*Does production budget relate to popularity?*/
+121
+122        data correlation;
+123        	set metadata_keywords;
+124        	keep budget popularity;
+125        	where budget is not missing;
+126        	where popularity is not missing;
+127        	label
+128        	budget="Budget"
+129        	popularity="Popularity";
+130        run;
+NOTE: WHERE clause has been replaced.
+NOTE: DATA WORK.CORRELATION
+
+
+NOTE: There were 20 observations read from the data set WORK.METADATA_KEYWORDS.
+      WHERE popularity is not null;
+NOTE: The data set WORK.CORRELATION has 20 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+131        title Relation between Production budget and Popularity;
+132        proc corr data=metadata_keywords;
+133        	var budget popularity;
+134        	where budget is not missing;
+135        	where popularity is not missing;
+136        run;
+NOTE: WHERE clause has been replaced.
+NOTE: PROC CORR data=WORK.METADATA_KEYWORDS
+
+137
+138        /* Conditional processing for classifying the movie revenue*/
+139        data revenue_new;
+140        	set metadata_keywords;
+141        	length Gross $20;
+142        	format revenue dollar30.;
+143        	where title is not missing and revenue is not missing and revenue ~=0;
+144
+145        	if revenue < 50000000 then
+146        		Gross='Good';
+147        	else if revenue > 50000000 and revenue < 100000000 then
+148        		Gross='Blockbuster';
+149        	else
+150        		Gross='Top Grossing ';
+151        run;
+NOTE: DATA WORK.REVENUE_NEW
+
+
+NOTE: There were 17 observations read from the data set WORK.METADATA_KEYWORDS.
+      WHERE title is not null and revenue is not null and (revenue not = 0);
+NOTE: The data set WORK.REVENUE_NEW has 17 observations and 13 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+152
+153        title Gross Revenue of Movies;
+154        proc print data=revenue_new (obs=20);
+155        	var id title Gross;
+156        run;
+NOTE: PROC PRINT data=WORK.REVENUE_NEW
+
+NOTE: PROC PRINT completed: 17 observations printed, 3 variables
+157
+158        *Analysis by using proc univariate;
+159
+160        title1 "Budget Analysis";
+161        proc univariate data=metadata_keywords;
+162        	var budget;
+163        	where budget is not missing;
+164
+165        output out= maximum_budget
+166        max= budget;
+167        run;
+NOTE: PROC UNIVARIATE
+NOTE: Output dataset WORK.MAXIMUM_BUDGET has 1 observations and 1 variables.
+168
+169        proc print data = maximum_budget;
+170        run;
+NOTE: PROC PRINT data=WORK.MAXIMUM_BUDGET
+
+NOTE: PROC PRINT completed: 1 observations printed, 1 variables
+171
+172        *Classifying the vote count in character format by Custom formatting for easy understanding;
+173
+174        proc format;
+175        	value vote_average low -<400 = "small"
+176        						 400- <900 = "medium"
+177        						 900- high = "large"
+178        						 ;
+179        run;
+NOTE: PROC FORMAT library=WORK
+
+NOTE: FORMAT vote_average defined (3 ranges).
+180
+181        data vote_format;
+182        	set metadata_keywords;
+183        	format  vote_count vote_average.;
+184
+185        	keep title vote_count ;
+186        run;
+NOTE: DATA WORK.VOTE_FORMAT
+
+
+NOTE: There were 20 observations read from the data set WORK.METADATA_KEYWORDS.
+NOTE: The data set WORK.VOTE_FORMAT has 20 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+187
+188        title Vote Count classification;
+189        proc print data=vote_format(obs=30);
+190        run;
+NOTE: PROC PRINT data=WORK.VOTE_FORMAT
+
+NOTE: PROC PRINT completed: 20 observations printed, 2 variables
+191
+192        *Use of funtions to see the  vote;
+193
+194        data data total_vote;
+195        set metadata_keywords;
+196        Totalvote= sum (vote_count * vote_average);
+197        run;
+NOTE: DATA WORK.DATA WORK.TOTAL_VOTE
+
+NOTE: Multi-output DATA step splits stream into: data total_vote
+
+NOTE: There were 20 observations read from the data set WORK.METADATA_KEYWORDS.
+NOTE: The data set WORK.DATA has 20 observations and 13 variables.
+NOTE: The data set WORK.TOTAL_VOTE has 20 observations and 13 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+198
+199        title Votes for movies;
+200        proc print data=total_vote (obs=10);
+201        var totalvote vote_count vote_average title;
+202        run;
+NOTE: PROC PRINT data=WORK.TOTAL_VOTE
+
+NOTE: PROC PRINT completed: 10 observations printed, 4 variables

@@ -1,0 +1,155 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* Movies Dataset Analysis Using SAS.sas (Kushal Ahuja), Toy Story sequel comparison and Thriller macro-variable steps.
+5             Adapted only to run standalone: the libname and the two PROC IMPORT steps are replaced
+6             by small inline copies of metadata-easier.csv and keywords.csv; the analysis steps are the original ones. The inline data is merged exactly as in the original.. */
+7
+8          data practice_metadata;
+9          	infile datalines dlm=',' dsd truncover;
+10         	input id original_title :$30. title :$30. release_date :yymmdd10. vote_average vote_count
+11         	      genres :$20. popularity budget revenue runtime;
+12         	format release_date yymmdd10.;
+13         datalines;
+34         ;
+35         run;
+NOTE: DATA WORK.PRACTICE_METADATA
+
+NOTE: Processing inline DATALINES (20 lines)
+
+NOTE: The data set WORK.PRACTICE_METADATA has 20 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+36
+37         data practice_keywords;
+38         	infile datalines dlm=',' dsd truncover;
+39         	input id keywords :$40.;
+40         datalines;
+51         ;
+52         run;
+NOTE: DATA WORK.PRACTICE_KEYWORDS
+
+NOTE: Processing inline DATALINES (10 lines)
+
+NOTE: The data set WORK.PRACTICE_KEYWORDS has 10 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+53
+54         proc sort data=practice_metadata out=practice_metadata_sorted;
+55         	by id;
+56         run;
+NOTE: PROC SORT data=WORK.PRACTICE_METADATA
+
+NOTE: There were 20 observations read from the data set WORK.PRACTICE_METADATA.
+NOTE: The data set WORK.PRACTICE_METADATA_SORTED has 20 observations and 11 variables.
+NOTE: PROC SORT statement used.
+57
+58         data metadata_keywords;
+59         	merge practice_metadata_sorted practice_keywords;
+60         	by id;
+61         run;
+NOTE: DATA WORK.METADATA_KEYWORDS
+
+
+NOTE: There were 20 observations read from the data set WORK.PRACTICE_METADATA_SORTED.
+NOTE: There were 10 observations read from the data set WORK.PRACTICE_KEYWORDS.
+NOTE: The data set WORK.METADATA_KEYWORDS has 20 observations and 12 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+62
+63         proc sort data=metadata_keywords nodupkey;
+64         	by id;
+65         run;
+NOTE: PROC SORT data=WORK.METADATA_KEYWORDS
+
+NOTE: There were 20 observations read from the data set WORK.METADATA_KEYWORDS.
+NOTE: 0 observations with duplicate key values were deleted.
+NOTE: The data set WORK.METADATA_KEYWORDS has 20 observations and 12 variables.
+NOTE: PROC SORT statement used.
+66
+67         *Evluating if the movie sequels are good as the orignal ones by analysing ratings of Toy Story;
+68
+69         	data toy_story;
+70         set metadata_keywords;
+71         where title contains 'Toy Story';
+72         keep title  popularity release_date ;
+73         run;
+NOTE: DATA WORK.TOY_STORY
+
+
+NOTE: There were 4 observations read from the data set WORK.METADATA_KEYWORDS.
+      WHERE title contains 'Toy Story';
+NOTE: The data set WORK.TOY_STORY has 4 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+74
+75         /* Compute axis ranges */
+76         proc means data=WORK.TOY_STORY noprint;
+77         	class title / order=data;
+78         	var popularity release_date;
+79         	output out=_BarLine_(where=(_type_ > 0)) sum(popularity release_date)=resp1
+80         		resp2;
+81         run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK._BARLINE_ has 4 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+82
+83         /* Compute response min and max values (include 0 in computations) */
+84         data _null_;
+85         	retain respmin 0 respmax 0;
+86         	retain respmin1 0 respmax1 0 respmin2 0 respmax2 0;
+87         	set _BarLine_ end=last;
+88         	respmin1=min(respmin1, resp1);
+89         	respmin2=min(respmin2, resp2);
+90         	respmax1=max(respmax1, resp1);
+91         	respmax2=max(respmax2, resp2);
+92
+93         	if last then
+94         		do;
+95         			call symputx ("respmin1", respmin1);
+96         			call symputx ("respmax1", respmax1);
+97         			call symputx ("respmin2", respmin2);
+98         			call symputx ("respmax2", respmax2);
+99         			call symputx ("respmin", min(respmin1, respmin2));
+100        			call symputx ("respmax", max(respmax1, respmax2));
+101        		end;
+102        run;
+NOTE: DATA _null_
+
+
+NOTE: There were 4 observations read from the data set WORK._BARLINE_.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+103
+104        *Using Macro;
+105
+106        	data thriller_genre;
+107        	set metadata_keywords;
+108        	keep genres popularity;
+109        	where genres contains "Thriller";
+110        	run;
+NOTE: DATA WORK.THRILLER_GENRE
+
+
+NOTE: There were 4 observations read from the data set WORK.METADATA_KEYWORDS.
+      WHERE genres contains 'Thriller';
+NOTE: The data set WORK.THRILLER_GENRE has 4 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+111
+112        %let genre_group = Thriller;
+113        title Thriller Genre Movies Popularity;
+114
+115        proc print data=thriller_genre (obs=10);
+116        	where genres="&genre_group";
+117        run;
+NOTE: PROC PRINT data=WORK.THRILLER_GENRE
+
+NOTE: PROC PRINT completed: 4 observations printed, 2 variables
