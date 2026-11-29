@@ -1,0 +1,186 @@
+                                                     Average Review                09:19 Sunday, November 29, 2026     1
+
+                                                  The MEANS Procedure
+
+                                     Analysis Variable : vote_average Vote Average
+
+                            N            Mean         Std Dev         Minimum         Maximum
+                           ------------------------------------------------------------------
+                           20       6.8950000       0.8586863       5.4000000       8.3000000
+                           ------------------------------------------------------------------
+
+
+                                                     Popular genres                09:19 Sunday, November 29, 2026     2
+
+                                          Obs    genres       COUNT    PERCENT
+
+                                           1     Animation      4         20
+                                           2     Thriller       4         20
+                                           3     Comedy         3         15
+                                           4     Drama          3         15
+                                           5     Romance        3         15
+                                           6     Action         2         10
+                                           7     Adventure      1          5
+
+
+                                   Relation between Production budget and Popularity                                   3
+                                                                                   09:19 Sunday, November 29, 2026
+
+                                                   The CORR Procedure
+
+                                           2  Variables:  budget   popularity
+
+
+                                                   Simple Statistics
+
+             Variable           N            Mean         Std Dev         Sum     Minimum          Maximum
+
+             budget            20  59287500.00000  62762777.84559   1.18575E9     0.00000  200000000.00000
+             popularity        20        20.07000        29.51344   401.40000     3.90000        140.90000
+
+
+                                        Pearson Correlation Coefficients, N = 20
+                                              Prob > |r| under H0: Rho=0
+
+                                                           budget    popularity
+
+                                         budget           1.00000       0.01072
+                                                                         0.9642
+
+                                         popularity       0.01072       1.00000
+                                                           0.9642
+
+                                                Gross Revenue of Movies            09:19 Sunday, November 29, 2026     4
+
+                            Obs      id      title                             Gross
+
+                              1         5    Four Rooms                        Good
+                              2       524    Casino                            Top Grossing
+                              3       680    Pulp Fiction                      Top Grossing
+                              4       862    Toy Story                         Top Grossing
+                              5       863    Toy Story 2                       Top Grossing
+                              6       949    Heat                              Top Grossing
+                              7      1408    Cutthroat Island                  Good
+                              8      4584    Sense and Sensibility             Top Grossing
+                              9      8012    Get Shorty                        Top Grossing
+                             10      8844    Jumanji                           Top Grossing
+                             11      9273    Ace Ventura: When Nature Calls    Top Grossing
+                             12     10193    Toy Story 3                       Top Grossing
+                             13     11517    Money Train                       Good
+                             14     11862    Father of the Bride Part II       Blockbuster
+                             15     27205    Inception                         Top Grossing
+                             16     31357    Waiting to Exhale                 Blockbuster
+                             17    301528    Toy Story 4                       Top Grossing
+
+
+                                                    Budget Analysis                09:19 Sunday, November 29, 2026     5
+
+                                                The UNIVARIATE Procedure
+                                                   Variable:  budget
+
+                                                        Moments
+
+                            N                          20    Sum Weights                 20
+                            Mean                 59287500    Sum Observations    1185750000
+                            Std Deviation      62762777.8    Variance            3.93917E15
+                            Skewness           1.30518822    Kurtosis            0.89504892
+                            Uncorrected SS     1.45144E17    Corrected SS        7.48442E16
+                            Coeff Variation    105.861738    Std Error Mean      14034183.8
+
+
+                                               Basic Statistical Measures
+ 
+                                     Location                    Variability
+
+                                 Mean     59287500     Std Deviation           62762778
+                                 Median   41125000     Variance               3.9392E15
+                                 Mode            0     Range                  200000000
+                                                       Interquartile Range     67000000
+
+
+                                               Tests for Location: Mu0=0
+ 
+                                    Test           -Statistic-    -----p Value------
+
+                                    Student's t    t  4.224506    Pr > |t|    0.0005
+                                    Sign           M       8.5    Pr >= |M|   <.0001
+                                    Signed Rank    S      76.5    Pr >= |S|   <.0001
+
+                                                Quantiles (Definition 5)
+
+                                                Level        Quantile
+                                                ----------  ---------
+                                                100% Max    200000000
+                                                99%         200000000
+                                                95%         200000000
+                                                90%         180000000
+                                                75% Q3       79000000
+                                                50% Median   41125000
+                                                25% Q1       12000000
+                                                10%                 0
+                                                5%                  0
+                                                1%                  0
+                                                0% Min              0
+
+                                                 Extreme Observations          
+
+                                              Lowest              Highest
+                                           Value       Obs      Value       Obs
+                                        --------  --------  ---------  --------
+                                               0        17   90000000         5
+                                               0        16   98000000         7
+                                               0        13  160000000        18
+                                         4000000         1  200000000        12
+                                         8000000         3  200000000        20
+
+
+                                                    Budget Analysis                09:19 Sunday, November 29, 2026     6
+
+                                                    Obs      budget
+
+                                                     1     200000000
+
+
+                                               Vote Count classification           09:19 Sunday, November 29, 2026     7
+
+                                                                              vote_
+                                    Obs    title                              count
+
+                                      1    Four Rooms                        medium
+                                      2    Casino                             large
+                                      3    Pulp Fiction                       large
+                                      4    Toy Story                          large
+                                      5    Toy Story 2                        large
+                                      6    Heat                               large
+                                      7    Cutthroat Island                   small
+                                      8    Sense and Sensibility              small
+                                      9    Get Shorty                         small
+                                     10    Jumanji                            large
+                                     11    Ace Ventura: When Nature Calls     large
+                                     12    Toy Story 3                        large
+                                     13    Nixon                              small
+                                     14    Money Train                        small
+                                     15    Sabrina                            small
+                                     16    Father of the Bride Part II        small
+                                     17    Grumpier Old Men                   small
+                                     18    Inception                          large
+                                     19    Waiting to Exhale                  small
+                                     20    Toy Story 4                        large
+
+
+                                                    Votes for movies               09:19 Sunday, November 29, 2026     8
+
+                                                 vote_     vote_
+                             Obs    Totalvote    count    average    title
+
+                               1      3503.5       539      6.5      Four Rooms
+                               2     10475.4      1343      7.8      Casino
+                               3     71961.0      8670      8.3      Pulp Fiction
+                               4     41695.5      5415      7.7      Toy Story
+                               5     28572.2      3914      7.3      Toy Story 2
+                               6     14522.2      1886      7.7      Heat
+                               7       780.9       137      5.7      Cutthroat Island
+                               8      2620.8       364      7.2      Sense and Sensibility
+                               9      1449.5       223      6.5      Get Shorty
+                              10     16649.7      2413      6.9      Jumanji
+

@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_toy_story_sequels",
+  "source_file": "Movies Dataset Analysis Using SAS.sas",
+  "source_blob_sha": "b4dd7cdd44050f49f4b0c2d55f837fab63309cf8",
+  "source_commit": "0ee4ee13599c45b31a71d3812bb901e8ad66e352",
+  "notes": "Toy Story sequel steps: class-level MEANS, the symputx axis-range DATA _null_, and the Thriller macro-variable PROC PRINT. libname and PROC IMPORT replaced by inline rows; analysis steps unchanged."
+}
